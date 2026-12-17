@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUREN Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Arial,sans-serif;background:#eeeee9;color:#191919}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{background:#151515;color:white;padding:16px 3vw}header strong{font-size:21px;letter-spacing:-1px}strong span{color:#ff883e}button,a,input,select,textarea{font:inherit;color:inherit}button,a{font-weight:bold;cursor:pointer;text-decoration:none;border:none;border-radius:7px;padding:11px 14px;background:#e8e8e4;color:#151515}button:hover,a:hover{box-shadow:inset 0 0 0 2px #ff883e}.hot{background:#ff883e}main{display:grid;grid-template-columns:minmax(340px,390px) 1fr;gap:24px;padding:24px 3vw}aside,dialog{background:white;border:1px solid #ddd;border-radius:15px;padding:22px}dialog{width:min(94%,475px)}dialog::backdrop{background:#0009}nav{justify-content:start;border-bottom:1px solid #ddd;padding-bottom:15px;gap:4px}nav button{padding:10px;background:white}nav .on{background:#191919;color:white}h1{font-size:26px;letter-spacing:-1px}label{display:block;font-weight:bold;margin:17px 0 6px}input,select,textarea{display:block;width:100%;margin-top:7px;border:1px solid #ccc;border-radius:6px;background:#fafafa;padding:10px;font-weight:400}input[type=color]{height:46px;padding:4px}input[type=checkbox]{display:inline;width:auto}input[type=file]{font-size:12px}textarea{min-height:95px}p,li{line-height:1.5;color:#545454}li{margin-bottom:12px}.stage{position:sticky;top:14px;align-self:start;min-width:0}.frame{margin-top:14px;overflow:hidden;border-radius:14px;background:#202020}iframe{width:100%;height:calc(100vh - 183px);min-height:440px;border:0;display:block;margin:auto}.mobile iframe{max-width:390px}.thumb{width:70px;height:80px;object-fit:cover;border-radius:6px}#status{font-size:13px;color:#ddd}#error{color:#a32b00}hr{border:none;border-top:1px solid #ddd;margin:22px 0}small{font-weight:bold;letter-spacing:1px}#reset{background:none;text-decoration:underline;padding:6px 0}.stage button{background:white}#close{float:right}a{display:inline-block}button:disabled{opacity:.5}
+@media(max-width:850px){main{display:block;padding:12px}.stage{margin:18px 0}header{gap:14px}aside{padding:16px}.row{gap:6px}iframe{height:70vh}}
+</style></head><body>
+<header><strong>AUREN <span>Studio</span></strong><span id="status" role="status">Loading storefront…</span><div class="row"><a href="./" target="_blank" rel="noopener">View store ↗</a><button class="hot" id="publish" disabled>Publish changes ↗</button></div></header>
+<main><aside><nav><button class="on">Homepage</button><button>Products</button><button>Store info</button></nav><div id="fields"></div><p id="error" role="alert"></p><hr><p>Only this browser sees your draft. Publishing requires write access to the AUREN GitHub repository.</p><button id="reset">Discard local draft</button></aside>
+<section class="stage"><div class="row"><small>STORE PREVIEW</small><div><button id="device">Phone view</button> <button id="refresh">Refresh ↻</button></div></div><div class="frame"><iframe title="Store preview" referrerpolicy="same-origin"></iframe></div></section></main>
+<dialog><button id="close">×</button><h1>Publish to AUREN</h1><p>Review the preview first. Your changes go live only after you commit them on GitHub.</p><ol><li><button class="hot" id="download">Download store.json</button><p>Keep the exact filename <b>store.json</b>. If your browser adds a number, rename the file before uploading.</p></li><li><a target="_blank" rel="noopener" href="https://github.com/eeshkawdia7-ops/AUREN/upload/main">Open GitHub upload ↗</a><p>Select the downloaded file and choose <b>Commit changes</b> on main.</p></li><li>Render will redeploy automatically. Refresh the store to verify the update.</li></ol></dialog>
+<script>
+const $=s=>document.querySelector(s),fields=$('#fields'),key='auren-studio-v1';
+let live,d,tab=0,selected=0,timer,base;
+function node(tag,text,parent=fields){
+ const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+}
+function validate(){
+ if(!d.title.trim()||!d.line.trim()||!d.cta.trim()||!d.drop.trim())return 'Complete all homepage fields.';
+ if(!/^[a-z0-9._+-]+@[a-z0-9.-]+[.][a-z]+$/i.test(d.email))return 'Enter a valid store email.';
+ if(!d.products.some(p=>p.visible))return 'Keep at least one product visible.';
+ for(const p of d.products){
+  if(!p.name.trim()||/[<>"&]/.test(p.name))return 'Use a product name without special HTML characters.';
+  if(!Number.isInteger(p.price)||p.price<1||p.price>999999)return 'Enter a whole rupee price between 1 and 999999.';
+  if(!p.image)return 'Add a main photo for '+p.name+'.';
+ }
+ if(d.faq.some(f=>!f.question.trim()||!f.answer.trim()))return 'Complete all FAQ fields.';
+ return '';
+}
+function preview(){
+ if(validate())return;
+ window.aurenPreview=structuredClone(d);
+ $('iframe').src='index.html?preview';
+}
+function save(){
+ const msg=validate();$('#error').textContent=msg;$('#publish').disabled=!!msg;
+ clearTimeout(timer);
+ try{
+  const same=JSON.stringify(d)===JSON.stringify(live);
+  if(same)localStorage.removeItem(key);else localStorage.setItem(key,JSON.stringify({base,d}));
+  $('#status').textContent=same?'Matches live store':'Draft saved on this device';
+ }catch{$('#status').textContent='Storage full • download before leaving'}
+ if(!msg)timer=setTimeout(preview,450);
+}
+function field(title,obj,k,type='text',max=60){
+ const l=node('label',title),el=node(type==='textarea'?'textarea':'input','',l);
+ if(type!=='textarea')el.type=type;
+ el.maxLength=max;
+ if(type==='checkbox')el.checked=obj[k];else el.value=obj[k];
+ el.oninput=()=>{
+  obj[k]=type==='number'?Number(el.value):type==='checkbox'?el.checked:el.value;
+  if(type==='checkbox'){
+   if(!d.products.some(p=>p.visible)){obj[k]=el.checked=true;alert('Keep one tee visible.')}
+   if(!d.products.some(p=>p.visible&&p.id===d.featured))d.featured=d.products.find(p=>p.visible).id;
+  }
+  save();
+ };
+ return el;
+}
+function choose(title,items,id,fn){
+ const select=node('select','',node('label',title));
+ for(const p of items)select.add(new Option(p.name,p.id));
+ select.value=id;select.onchange=()=>fn(Number(select.value));
+}
+function photo(p,k,title){
+ const l=node('label',title);
+ if(p[k])node('img','',l).src=p[k],l.querySelector('img').className='thumb';
+ const file=node('input','',l);file.type='file';file.accept='image/png,image/jpeg,image/webp';
+ file.onchange=async()=>{
+  const f=file.files[0];if(!f)return;
+  if(f.size>1500000||!['image/png','image/jpeg','image/webp'].includes(f.type))return alert('Choose a JPG, PNG or WebP up to 1.5 MB.');
+  const reader=new FileReader();
+  reader.onload=async()=>{
+   const img=new Image();img.src=reader.result;
+   try{await img.decode()}catch{return alert('This image could not be opened.')}
+   p[k]=reader.result;render();save();
+  };
+  reader.readAsDataURL(f);
+ };
+ if(k==='front'&&p.front)node('button','Remove front view').onclick=()=>{delete p.front;render();save()};
+}
+function render(){
+ fields.replaceChildren();
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===tab));
+ if(tab===0){
+  node('h1','Homepage');
+  choose('Opening tee',d.products.filter(p=>p.visible),d.featured,id=>{d.featured=id;save()});
+  field('Accent colour',d,'accent','color');field('Collection label',d,'drop','text',35);
+  field('Headline · first line',d,'title','text',12);field('Headline · second line',d,'line','text',10);field('Shop button',d,'cta','text',22);
+ }else if(tab===1){
+  node('h1','Products');
+  choose('Edit tee',d.products,selected,id=>{selected=id;render()});
+  const p=d.products.find(t=>t.id===selected);
+  field('Product name',p,'name','text',25).onchange=()=>fields.querySelector('select').selectedOptions[0].textContent=p.name;
+  field('Price in ₹',p,'price','number');field(' Show in store',p,'visible','checkbox');
+  photo(p,'image','Main photo ');photo(p,'front','Front photo ');
+  node('hr','');node('button','+ Add a tee').onclick=()=>{
+   if(validate())return alert(validate());
+   selected=Math.max(...d.products.map(p=>p.id))+1;
+   d.products.push({id:selected,name:'New tee',price:899,image:'',visible:true});render();save();
+  };
+  if(!p.image)node('button','Cancel new tee').onclick=()=>{d.products.pop();selected=d.products[0].id;render();save()};
+ }else{
+  node('h1','Store info');field('Public order email',d,'email','email',100);
+  d.faq.forEach((f,i)=>{node('hr','');field('Question '+(i+1),f,'question','text',120);field('Answer',f,'answer','textarea',600)});
+ }
+}
+async function init(){
+ const getLive=()=>fetch('store.json',{cache:'no-store'}).then(r=>r.json());
+ live=await getLive();base=JSON.stringify(live);
+ let draft;
+ try{draft=JSON.parse(localStorage.getItem(key))}catch{}
+ d=draft?.d||structuredClone(live);
+ if(draft&&draft.base!==base&&JSON.stringify(d)!==base){
+  if(!confirm('The live store changed since your draft. Restore the older draft? Cancel loads the live version.'))d=structuredClone(live);
+ }
+ selected=d.products[0].id;
+ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;render()});
+ $('#device').onclick=e=>{e.target.textContent=$('.frame').classList.toggle('mobile')?'Full width':'Phone view'};
+ $('#refresh').onclick=preview;
+ $('#reset').onclick=()=>{if(confirm('Discard edits saved in this browser and reload the live store?')){localStorage.removeItem(key);location.reload()}};
+ $('#publish').onclick=async()=>{
+  if(validate())return;
+  try{if(JSON.stringify(await getLive())!==base)return alert('Store changed. Reload and compare your draft before publishing.')}catch{return alert('Cannot verify the live store. Check your connection.')}
+  $('dialog').showModal();
+ };
+ $('#close').onclick=()=>$('dialog').close();
+ $('#download').onclick=()=>{
+  const a=document.createElement('a');a.download='store.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ };
+ render();save();preview();
+}
+init().catch(()=>$('#status').textContent='Could not load store. Refresh to retry.');
+</script></body></html>

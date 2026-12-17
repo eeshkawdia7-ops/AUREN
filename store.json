@@ -1,0 +1,100 @@
+{
+  "title": "WEAR IT",
+  "line": "LOUD.",
+  "drop": "DROP 01 / AUREN CLOTHING",
+  "cta": "Shop the drop",
+  "accent": "#ff883e",
+  "featured": 1,
+  "email": "aurenclothing07@gmail.com",
+  "products": [
+    {
+      "name": "Tokyo Drift",
+      "image": "tokyo.jpg",
+      "front": "tokyo-front.jpg",
+      "id": 0,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Dragon",
+      "image": "dragon.jpg",
+      "front": "dragon-front.jpg",
+      "id": 1,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Summit",
+      "image": "summit.jpg",
+      "front": "mountain-front.jpg",
+      "id": 2,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Moon",
+      "image": "moon.png",
+      "front": "moon-front.png",
+      "id": 3,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Bonsai",
+      "image": "bonsai.jpg",
+      "front": "tree-front.jpg",
+      "id": 4,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Vision",
+      "image": "vision.jpg",
+      "front": "red-star.jpg",
+      "id": 5,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Tide",
+      "image": "tide.jpg",
+      "front": "navy-front.jpg",
+      "id": 6,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Speed",
+      "image": "speed.jpg",
+      "id": 7,
+      "price": 899,
+      "visible": true
+    },
+    {
+      "name": "Blue Print",
+      "image": "blue-print.jpg",
+      "front": "white-front.jpg",
+      "id": 8,
+      "price": 899,
+      "visible": true
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do the tees fit?",
+      "answer": "Our tees have a relaxed, oversized cut. Email us for measurements before choosing a size."
+    },
+    {
+      "question": "What does 240 GSM mean?",
+      "answer": "One square metre of fabric weighs 240 grams. That gives the tee its heavier feel."
+    },
+    {
+      "question": "How do I order?",
+      "answer": "Choose your size, add a tee to your bag and send the order request by email. We’ll confirm availability, delivery charges and payment details before you pay."
+    },
+    {
+      "question": "How much is delivery?",
+      "answer": "Include your delivery PIN code in the email so we can quote shipping for your location."
+    }
+  ]
+}

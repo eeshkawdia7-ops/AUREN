@@ -1,62 +1,49 @@
-const catalog=[
-  {
-    "name": "Tokyo Drift",
-    "image": "tokyo.jpg",
-    "front": "tokyo-front.jpg"
-  },
-  {
-    "name": "Dragon",
-    "image": "dragon.jpg",
-    "front": "dragon-front.jpg"
-  },
-  {
-    "name": "Summit",
-    "image": "summit.jpg",
-    "front": "mountain-front.jpg"
-  },
-  {
-    "name": "Moon",
-    "image": "moon.png",
-    "front": "moon-front.png"
-  },
-  {
-    "name": "Bonsai",
-    "image": "bonsai.jpg",
-    "front": "tree-front.jpg"
-  },
-  {
-    "name": "Vision",
-    "image": "vision.jpg",
-    "front": "red-star.jpg"
-  },
-  {
-    "name": "Tide",
-    "image": "tide.jpg",
-    "front": "navy-front.jpg"
-  },
-  {
-    "name": "Speed",
-    "image": "speed.jpg"
-  },
-  {
-    "name": "Blue Print",
-    "image": "blue-print.jpg",
-    "front": "white-front.jpg"
-  }
-];
-const price=899, email='aurenclothing07@gmail.com', sizes=['S','M','L','XL','XXL'];
+(async()=>{
+const preview=window.parent!==window && location.search==='?preview' && document.referrer.startsWith(location.origin+'/');
+let data;
+try{
+ data=preview?structuredClone(window.parent.aurenPreview):await fetch('store.json',{cache:'no-cache'}).then(r=>r.json());
+ if(!data?.products?.length)throw Error();
+}catch{data={"title":"WEAR IT","line":"LOUD.","drop":"DROP 01 / AUREN CLOTHING","cta":"Shop the drop","accent":"#ff883e","featured":1,"email":"aurenclothing07@gmail.com","products":[{"name":"Tokyo Drift","image":"tokyo.jpg","front":"tokyo-front.jpg","id":0,"price":899,"visible":true},{"name":"Dragon","image":"dragon.jpg","front":"dragon-front.jpg","id":1,"price":899,"visible":true},{"name":"Summit","image":"summit.jpg","front":"mountain-front.jpg","id":2,"price":899,"visible":true},{"name":"Moon","image":"moon.png","front":"moon-front.png","id":3,"price":899,"visible":true},{"name":"Bonsai","image":"bonsai.jpg","front":"tree-front.jpg","id":4,"price":899,"visible":true},{"name":"Vision","image":"vision.jpg","front":"red-star.jpg","id":5,"price":899,"visible":true},{"name":"Tide","image":"tide.jpg","front":"navy-front.jpg","id":6,"price":899,"visible":true},{"name":"Speed","image":"speed.jpg","id":7,"price":899,"visible":true},{"name":"Blue Print","image":"blue-print.jpg","front":"white-front.jpg","id":8,"price":899,"visible":true}],"faq":[{"question":"How do the tees fit?","answer":"Our tees have a relaxed, oversized cut. Email us for measurements before choosing a size."},{"question":"What does 240 GSM mean?","answer":"One square metre of fabric weighs 240 grams. That gives the tee its heavier feel."},{"question":"How do I order?","answer":"Choose your size, add a tee to your bag and send the order request by email. We’ll confirm availability, delivery charges and payment details before you pay."},{"question":"How much is delivery?","answer":"Include your delivery PIN code in the email so we can quote shipping for your location."}]}}
+const catalog=data.products.filter(p=>p.visible);
+for(const p of catalog){
+ if(/[<>"&]/.test(p.name)||![p.image,p.front].filter(Boolean).every(v=>/^(?:[a-z0-9_-]+[.](?:png|jpg|webp)|data:image\/(?:jpeg|webp|png);base64,[a-zA-Z0-9+/=]+)$/i.test(v)))throw Error('Invalid product');
+}
+if(!/^[a-z0-9._+-]+@[a-z0-9.-]+[.][a-z]+$/i.test(data.email))throw Error('Invalid email');
+const featured=Math.max(0,catalog.findIndex(p=>p.id===data.featured));
+const email=data.email,sizes=['S','M','L','XL','XXL'];
 const $=selector=>document.querySelector(selector);
 const money=n=>'₹'+n.toLocaleString('en-IN');
 const dialog=$('dialog'),panel=$('#panel');
+
+document.documentElement.style.setProperty('--pop',data.accent);
+const hero=catalog[featured];
+$('.scene img').src=hero.image;
+$('.scene img').alt=hero.name+' oversized tee';
+$('#feature').textContent='01 / '+hero.name+' ↗';
+
+if(catalog.length===1)document.querySelectorAll('#prev,#next').forEach(b=>b.hidden=true);
+$('.intro b').textContent=money(hero.price);
+$('.intro small').lastChild.textContent=' '+data.drop;
+$('.intro .cta').firstChild.textContent=data.cta+' ';
+$('h1 text').textContent=data.title;
+$('h1 text+text').textContent=data.line;
+$('h1 svg').setAttribute('aria-label',data.title+' '+data.line);
+$('footer a[href^="mailto"]').href='mailto:'+email;
+$('footer a[href^="mailto"]').textContent=email+' ↗';
+document.querySelectorAll('details').forEach((el,i)=>{
+ el.querySelector('summary').textContent=data.faq[i].question;
+ el.lastChild.textContent=data.faq[i].answer;
+});
 let cart={};
 try{
  for(const [key,value] of Object.entries(JSON.parse(localStorage.getItem('auren-drop01')||'{}'))){
   let [id,size]=key.split(':');
-  if(catalog.some((_,i)=>String(i)===id)&&sizes.includes(size)&&key===id+':'+size&&Number.isInteger(value)&&value>0&&value<=99)cart[key]=value;
+  if(catalog.some((_,i)=>String(_.id)===id)&&sizes.includes(size)&&key===id+':'+size&&Number.isInteger(value)&&value>0&&value<=99)cart[key]=value;
  }
 }catch{}
 function save(){
- try{localStorage.setItem('auren-drop01',JSON.stringify(cart))}catch{}
+ try{if(!preview)localStorage.setItem('auren-drop01',JSON.stringify(cart))}catch{}
  $('#bag').textContent='Bag ('+Object.values(cart).reduce((a,b)=>a+b,0)+')';
 }
 function photo(p){
@@ -71,7 +58,7 @@ $('.close').onclick=()=>dialog.close();
 catalog.forEach((p,i)=>{
  const card=document.createElement('button');
  card.className='product';
- card.innerHTML=photo(p)+'<span class="row">'+p.name+'<span>'+money(price)+'</span></span><small>CHOOSE SIZE +</small>';
+ card.innerHTML=photo(p)+'<span class="row">'+p.name+'<span>'+money(p.price)+'</span></span><small>CHOOSE SIZE +</small>';
  card.onclick=()=>product(i);
  $('#products').append(card);
  if(!p.front)return;
@@ -85,7 +72,7 @@ catalog.forEach((p,i)=>{
 function product(i){
  const p=catalog[i];
  let size;
- show(photo(p)+(p.front?'<button id="flip">View front ↻</button>':'')+'<h2>'+p.name+'</h2><p>Oversized · 240 GSM · '+money(price)+'</p>Choose size<div class="sizes">'+sizes.map(s=>'<button aria-pressed="false">'+s+'</button>').join('')+'</div><button class="cta" id="add">Add to bag</button><p role="status"></p>');
+ show(photo(p)+(p.front?'<button id="flip">View front ↻</button>':'')+'<h2>'+p.name+'</h2><p>Oversized · 240 GSM · '+money(p.price)+'</p>Choose size<div class="sizes">'+sizes.map(s=>'<button aria-pressed="false">'+s+'</button>').join('')+'</div><button class="cta" id="add">Add to bag</button><p role="status"></p>');
  if(p.front)$('#flip').onclick=()=>{
   const img=panel.querySelector('img');
   const back=img.getAttribute('src')===p.image;
@@ -100,7 +87,7 @@ function product(i){
  });
  $('#add').onclick=()=>{
   if(!size){$('[role=status]').textContent='Select a size first.';return}
-  const key=i+':'+size;
+  const key=p.id+':'+size;
   cart[key]=Math.min(99,(cart[key]||0)+1);
   save();bag();
  };
@@ -113,7 +100,7 @@ function bag(){
  }
  let total=0,lines=[];
  const items=entries.map(([key,n],i)=>{
-  const [id,s]=key.split(':'),name=catalog[id].name;
+  const [id,s]=key.split(':'),{name,price}=catalog.find(p=>p.id===Number(id));
   total+=price*n;
   lines.push(name+' / '+s+' × '+n+' — '+money(price*n));
   return '<div class="item"><div class="row">'+name+' · '+s+'<b>'+money(price*n)+'</b></div><div class="quantity"><button aria-label="Decrease" data-i="'+i+'" data-step="-1">−</button>'+n+'<button aria-label="Increase" data-i="'+i+'" data-step="1">+</button><button class="remove" data-i="'+i+'" data-step="0">Remove</button></div></div>';
@@ -135,3 +122,6 @@ function bag(){
 }
 $('#bag').onclick=bag;
 save();
+
+window.dispatchEvent(new CustomEvent('store-ready',{detail:{catalog,featured,product}}));
+})();

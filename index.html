@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUREN Clothing — Oversized Tees</title>
 <meta name="description" content="Shop AUREN Clothing oversized graphic tees. Heavyweight 240 GSM, ₹899 each.">
-<link rel="stylesheet" href="style.css"><script defer src="shop.js"></script><style>
+<link rel="stylesheet" href="style.css"><script defer src="shop.js?v=studio1"></script><style>
 header,footer{isolation:isolate}
 header .logo img{filter:grayscale(1) contrast(1.5);mix-blend-mode:multiply}
 footer .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:screen}
@@ -128,8 +128,8 @@ h1{width:min(78vw,360px);margin:14px 0 0}
 const scene=document.querySelector('.scene');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 if('IntersectionObserver' in window)new IntersectionObserver(([e])=>scene.classList.toggle('paused',!e.isIntersecting)).observe(scene);
-window.addEventListener('DOMContentLoaded',()=>{
- const order=[1,0,2,5,4,3,6,7,8];
+window.addEventListener('store-ready',({detail:{catalog,product,featured}})=>{
+ const order=[featured,...catalog.map((_,i)=>i).filter(i=>i!==featured)];
  const plane=scene.querySelector('.plane'),feature=document.querySelector('#feature');
  let current=0,requested=0,version=0,start=null,frame=0;
  async function slide(step){
@@ -142,7 +142,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   try{await next.decode()}catch{if(token===version)requested=current;return}
   if(token!==version)return;
   current=requested;
-  feature.textContent='0'+(current+1)+' / '+tee.name+' ↗';
+  document.querySelector('.intro b').textContent='₹'+tee.price.toLocaleString('en-IN');
+  feature.textContent=String(current+1).padStart(2,'0')+' / '+tee.name+' ↗';
   const old=plane.querySelector('img');
   plane.replaceChildren(next);
   if(!reduced.matches&&next.animate){
