@@ -13,9 +13,7 @@ footer .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:scre
 .scene img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.085)}
 .scene.active img{transition-duration:.16s}
 .scene.active::after{opacity:1}
-@media(hover:none){.scene img{animation:drift 8s ease-in-out infinite alternate}}
 }
-@keyframes drift{from{transform:rotateY(-4deg) rotateX(2deg) scale(1.09) translateX(-1%)}to{transform:rotateY(4deg) rotateX(-2deg) scale(1.09) translateX(1%)}}
 
 :root{--ink:#101010;--pop:#ff883e;--paper:#f7f3ed}
 body,header,footer,#gallery{background:var(--ink);color:var(--paper)}
@@ -62,7 +60,6 @@ dialog .cta:hover{color:white;background:#111}
 .sizes [aria-pressed=true]{background:#111;color:var(--pop)}
 @media(prefers-reduced-motion:no-preference){
 .intro{animation:arrive .65s ease-out}
-.scene.change img{animation:arrive .45s ease-out}
 @keyframes arrive{from{opacity:0;translate:0 20px}to{opacity:1;translate:0}}
 }
 @media(max-width:720px){
@@ -80,12 +77,35 @@ h1{width:min(78vw,360px);margin:14px 0 0}
 .strip{font-size:13px;padding:9px 0}
 .product .row{align-items:start}
 }
+
+.scene{touch-action:pan-y pinch-zoom;user-select:none}
+.plane{height:100%;transform-style:preserve-3d}
+.scene img{backface-visibility:hidden}
+@media(max-width:720px),(pointer:coarse){
+ .scene{perspective:780px}
+ .switch button{min-width:44px;height:44px}
+ .hero .scene img{object-position:50% 30%}
+ .product:hover .photo{transform:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .scene.active img{transition:transform .18s cubic-bezier(.18,.72,.23,1)}
+ .scene img{transform:translate3d(var(--drag,0px),0,0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.1)}
+ @media(max-width:720px),(pointer:coarse){
+  .plane{animation:floatTee 9s ease-in-out infinite alternate}
+  .scene.active .plane,.scene.paused .plane{animation-play-state:paused}
+ }
+}
+@keyframes floatTee{
+ from{transform:translate3d(-1%,0,0) rotateY(-3.5deg) rotateX(1.6deg)}
+ to{transform:translate3d(1%,0,0) rotateY(3.5deg) rotateX(-1.6deg)}
+}
+@media(prefers-reduced-motion:reduce){.scene img{transition:none}}
 </style></head>
 <body>
 <header><a class="logo" href="#"><img src="auren.jpg" alt="AUREN Clothing"></a><nav><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><button id="bag">Bag (0)</button></header>
 <main>
 <section class="hero" aria-label="Featured tees">
-<div class="scene"><img src="dragon.jpg" alt="Dragon oversized tee" fetchpriority="high"></div>
+<div class="scene"><div class="plane"><img src="dragon.jpg" alt="Dragon oversized tee" fetchpriority="high" draggable="false"></div></div>
 <div class="intro"><small><i></i> DROP 01 &nbsp; / &nbsp; AUREN CLOTHING</small>
 <h1><svg viewBox="0 0 560 330" role="img" aria-label="Wear it loud."><text x="7" y="125" textLength="534" lengthAdjust="spacingAndGlyphs">WEAR IT</text><text x="4" y="310" textLength="538" lengthAdjust="spacingAndGlyphs">LOUD.</text></svg></h1>
 <p>240 GSM oversized graphic tees <b>₹899</b></p>
@@ -104,54 +124,71 @@ h1{width:min(78vw,360px);margin:14px 0 0}
 <footer id="contact"><a class="logo" href="#"><img src="auren.jpg" alt="AUREN Clothing"></a><a href="mailto:aurenclothing07@gmail.com">aurenclothing07@gmail.com ↗</a><a href="#">Back to top ↑</a></footer>
 <dialog><button class="close" aria-label="Close">×</button><div id="panel"></div></dialog>
 <script>
-const scene=document.querySelector('.scene');
-scene.addEventListener('pointermove',event=>{
- if(event.pointerType==='touch')return;
- const rect=scene.getBoundingClientRect();
- const x=(event.clientX-rect.left)/rect.width;
- const y=(event.clientY-rect.top)/rect.height;
- scene.classList.add('active');
- scene.style.setProperty('--rx',(0.5-y)*9+'deg');
- scene.style.setProperty('--ry',(x-0.5)*12+'deg');
- scene.style.setProperty('--x',x*100+'%');
- scene.style.setProperty('--y',y*100+'%');
-});
-function resetScene(){
- scene.classList.remove('active');
- for(const key of ['--rx','--ry','--x','--y'])scene.style.removeProperty(key);
-}
-scene.addEventListener('pointerleave',resetScene);
-scene.addEventListener('pointercancel',resetScene);
 
+const scene=document.querySelector('.scene');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+if('IntersectionObserver' in window)new IntersectionObserver(([e])=>scene.classList.toggle('paused',!e.isIntersecting)).observe(scene);
 window.addEventListener('DOMContentLoaded',()=>{
  const order=[1,0,2,5,4,3,6,7,8];
- let current=0;
- function slide(step){
-  current=(current+step+order.length)%order.length;
-  const tee=catalog[order[current]];
-  const heroImage=scene.querySelector('img');
-  heroImage.src=tee.image;
-  heroImage.alt=tee.name+' oversized tee';
-  scene.classList.remove('change');
-  void scene.offsetWidth;
-  scene.classList.add('change');
-  document.querySelector('#feature').textContent='0'+(current+1)+' / '+tee.name+' ↗';
+ const plane=scene.querySelector('.plane'),feature=document.querySelector('#feature');
+ let current=0,requested=0,version=0,start=null,frame=0;
+ async function slide(step){
+  const token=++version;
+  requested=(requested+step+order.length)%order.length;
+  const tee=catalog[order[requested]],next=new Image();
+  next.src=tee.image;
+  next.alt=tee.name+' oversized tee';
+  next.draggable=false;
+  try{await next.decode()}catch{if(token===version)requested=current;return}
+  if(token!==version)return;
+  current=requested;
+  feature.textContent='0'+(current+1)+' / '+tee.name+' ↗';
+  const old=plane.querySelector('img');
+  plane.replaceChildren(next);
+  if(!reduced.matches&&next.animate){
+   old.alt='';
+   old.style.cssText='position:absolute;inset:0;pointer-events:none';
+   plane.append(old);
+   const opts={duration:440,easing:'cubic-bezier(.2,.7,.24,1)',fill:'both'};
+   const exit=old.animate([{opacity:1,transform:'scale(1.1)'},{opacity:0,transform:'translateX('+(-step*16)+'%) rotateY('+(step*14)+'deg) scale(1.1)'}],opts);
+   exit.onfinish=()=>old.remove();
+   next.animate([{opacity:.25,transform:'translateX('+(step*15)+'%) rotateY('+(-step*14)+'deg) scale(1.13)'},{opacity:1,transform:'scale(1.1)'}],{...opts,fill:'none'});
+  }
  }
  document.querySelector('#prev').onclick=()=>slide(-1);
  document.querySelector('#next').onclick=()=>slide(1);
- document.querySelector('#feature').onclick=()=>product(order[current]);
- scene.addEventListener('animationend',()=>scene.classList.remove('change'));
- let start;
- scene.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
- scene.addEventListener('touchend',e=>{
-  if(!start)return;
-  const dx=e.changedTouches[0].clientX-start.clientX;
-  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY))slide(dx<0?1:-1);
-  start=null;
- },{passive:true});
+ feature.onclick=()=>product(order[current]);
+ function reset(){
+  start=null;cancelAnimationFrame(frame);
+  scene.classList.remove('active');
+  for(const k of ['--rx','--ry','--x','--y','--drag'])scene.style.removeProperty(k);
+ }
+ function tilt(e){
+  if(reduced.matches||!e.isPrimary||(!start&&e.pointerType!=='mouse'))return;
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{
+   const r=scene.getBoundingClientRect();
+   const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+   const y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+   scene.classList.add('active');
+   const values={'--rx':(0.5-y)*9+'deg','--ry':(x-.5)*12+'deg','--x':x*100+'%','--y':y*100+'%','--drag':start?Math.max(-10,Math.min(10,(e.clientX-start.x)*.12))+'px':'0px'};
+   for(const [key,value] of Object.entries(values))scene.style.setProperty(key,value);
+  });
+ }
+ scene.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0){reset();return}
+  start={x:e.clientX,y:e.clientY,id:e.pointerId};
+  scene.setPointerCapture(e.pointerId);tilt(e);
+ });
+ scene.addEventListener('pointermove',tilt);
+ scene.addEventListener('pointerup',e=>{
+  if(!start||e.pointerId!==start.id)return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  reset();
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)slide(dx<0?1:-1);
+ });
+ scene.addEventListener('pointercancel',reset);
+ scene.addEventListener('pointerleave',()=>{if(!start)reset()});
+ scene.addEventListener('lostpointercapture',()=>{if(start)reset()});
 });
 </script></body></html>
-
-
-
-
