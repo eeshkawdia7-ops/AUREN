@@ -1,11 +1,26 @@
 <!doctype html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AUREN Clothing — Oversized Tees</title>
 <meta name="description" content="Shop AUREN Clothing oversized graphic tees. Heavyweight 240 GSM, ₹899 each.">
-<link rel="stylesheet" href="style.css"><script defer src="shop.js"></script></head>
+<link rel="stylesheet" href="style.css"><script defer src="shop.js"></script><style>
+header,footer{isolation:isolate}
+header .logo img{filter:grayscale(1) contrast(1.5);mix-blend-mode:multiply}
+footer .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:screen}
+.scene{position:relative;perspective:1100px;overflow:hidden;background:#252321;isolation:isolate}
+.scene img{display:block;width:100%;transition:transform .55s ease-out}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at var(--x,50%) var(--y,50%),#ffedce24,transparent 52%);opacity:0;transition:opacity .4s}
+@media(max-width:720px){.scene{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+.scene img{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.085)}
+.scene.active img{transition-duration:.16s}
+.scene.active::after{opacity:1}
+@media(hover:none){.scene img{animation:drift 8s ease-in-out infinite alternate}}
+}
+@keyframes drift{from{transform:rotateY(-4deg) rotateX(2deg) scale(1.09) translateX(-1%)}to{transform:rotateY(4deg) rotateX(-2deg) scale(1.09) translateX(1%)}}
+</style></head>
 <body>
 <header><a class="logo" href="#"><img src="auren.jpg" alt="AUREN Clothing"></a><nav><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><button id="bag">Bag (0)</button></header>
 <main>
-<section class="hero"><div class="intro"><small><i></i> COLLECTION 01</small><h1>Heavy tees. <br>Easy fit.</h1><p>240 GSM oversized graphic tees<br>₹899 each</p><a class="cta" href="#shop">Shop the collection <span>↘</span></a></div><img src="dragon.jpg" alt="Black oversized tee with pink dragon back print" fetchpriority="high"></section>
+<section class="hero"><div class="intro"><small><i></i> COLLECTION 01</small><h1>Heavy tees. <br>Easy fit.</h1><p>240 GSM oversized graphic tees<br>₹899 each</p><a class="cta" href="#shop">Shop the collection <span>↘</span></a></div><div class="scene"><img src="dragon.jpg" alt="Black oversized tee with pink dragon back print" fetchpriority="high"></div></section>
 <section class="block" id="shop"><small>01 / SHOP</small><h2>The collection</h2><div class="grid" id="products"></div></section>
 <section class="block" id="gallery"><small>02 / GALLERY</small><h2>Front views</h2><div class="grid" id="photos"></div></section>
 <section class="block" id="faq"><small>03 / FAQ</small><h2>Good to know</h2>
@@ -16,5 +31,25 @@
 </main>
 <footer id="contact"><a class="logo" href="#"><img src="auren.jpg" alt="AUREN Clothing"></a><a href="mailto:aurenclothing07@gmail.com">aurenclothing07@gmail.com ↗</a><a href="#">Back to top ↑</a></footer>
 <dialog><button class="close" aria-label="Close">×</button><div id="panel"></div></dialog>
-</body></html>
+<script>
+const scene=document.querySelector('.scene');
+scene.addEventListener('pointermove',event=>{
+ if(event.pointerType==='touch')return;
+ const rect=scene.getBoundingClientRect();
+ const x=(event.clientX-rect.left)/rect.width;
+ const y=(event.clientY-rect.top)/rect.height;
+ scene.classList.add('active');
+ scene.style.setProperty('--rx',(0.5-y)*9+'deg');
+ scene.style.setProperty('--ry',(x-0.5)*12+'deg');
+ scene.style.setProperty('--x',x*100+'%');
+ scene.style.setProperty('--y',y*100+'%');
+});
+function resetScene(){
+ scene.classList.remove('active');
+ for(const key of ['--rx','--ry','--x','--y'])scene.style.removeProperty(key);
+}
+scene.addEventListener('pointerleave',resetScene);
+scene.addEventListener('pointercancel',resetScene);
+</script></body></html>
+
 
