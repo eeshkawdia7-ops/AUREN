@@ -17,7 +17,7 @@ footer .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:scre
 }
 @keyframes drift{from{transform:rotateY(-4deg) rotateX(2deg) scale(1.09) translateX(-1%)}to{transform:rotateY(4deg) rotateX(-2deg) scale(1.09) translateX(1%)}}
 
-:root{--ink:#101010;--pop:#c1ff36;--paper:#f7f3ed}
+:root{--ink:#101010;--pop:#ff883e;--paper:#f7f3ed}
 body,header,footer,#gallery{background:var(--ink);color:var(--paper)}
 header{z-index:5;border-color:#ffffff24;padding:8px 5vw}
 header .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:screen;height:56px}
@@ -32,7 +32,7 @@ nav a:hover,footer a:hover{color:var(--pop);text-decoration:none}
 .intro{position:relative;z-index:1;padding:4vw 0 4vw 5vw;width:51%;pointer-events:none}
 .intro a{pointer-events:auto}
 .intro small{font:bold 12px monospace;letter-spacing:2px}
-.intro i{background:var(--pop);box-shadow:0 0 14px #c1ff3677}
+.intro i{background:var(--pop);box-shadow:0 0 14px #ff883e77}
 h1{margin:2vw 0 0;letter-spacing:0}
 h1 svg{display:block;width:100%;overflow:visible}
 h1 text{font:1000 158px 'Arial Black',Arial,sans-serif;fill:var(--paper);stroke:var(--paper);stroke-width:6;letter-spacing:-5px}
@@ -85,12 +85,12 @@ h1{width:min(78vw,360px);margin:14px 0 0}
 <header><a class="logo" href="#"><img src="auren.jpg" alt="AUREN Clothing"></a><nav><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><button id="bag">Bag (0)</button></header>
 <main>
 <section class="hero" aria-label="Featured tees">
-<div class="scene"><img src="summit.jpg" alt="Summit oversized tee" fetchpriority="high"></div>
+<div class="scene"><img src="dragon.jpg" alt="Dragon oversized tee" fetchpriority="high"></div>
 <div class="intro"><small><i></i> DROP 01 &nbsp; / &nbsp; AUREN CLOTHING</small>
 <h1><svg viewBox="0 0 560 330" role="img" aria-label="Wear it loud."><text x="7" y="125" textLength="534" lengthAdjust="spacingAndGlyphs">WEAR IT</text><text x="4" y="310" textLength="538" lengthAdjust="spacingAndGlyphs">LOUD.</text></svg></h1>
 <p>240 GSM oversized graphic tees <b>₹899</b></p>
 <a class="cta" href="#shop">Shop the drop <span>↘</span></a></div>
-<div class="switch"><button aria-label="Previous tee" id="prev">←</button><button id="feature" aria-live="polite">01 / Summit ↗</button><button aria-label="Next tee" id="next">→</button></div>
+<div class="switch"><button aria-label="Previous tee" id="prev">←</button><button id="feature" aria-live="polite">01 / Dragon ↗</button><button aria-label="Next tee" id="next">→</button></div>
 </section>
 <div class="strip" aria-hidden="true"><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span></div>
 <section class="block" id="shop"><small>01 / SHOP</small><h2>The collection</h2><div class="grid" id="products"></div></section>
@@ -124,7 +124,7 @@ scene.addEventListener('pointerleave',resetScene);
 scene.addEventListener('pointercancel',resetScene);
 
 window.addEventListener('DOMContentLoaded',()=>{
- const order=[2,0,1,5,4,3,6,7,8];
+ const order=[1,0,2,5,4,3,6,7,8];
  let current=0;
  function slide(step){
   current=(current+step+order.length)%order.length;
@@ -151,6 +151,7 @@ window.addEventListener('DOMContentLoaded',()=>{
  },{passive:true});
 });
 </script></body></html>
+
 
 
 
