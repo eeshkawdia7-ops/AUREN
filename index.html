@@ -16,11 +16,83 @@ footer .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:scre
 @media(hover:none){.scene img{animation:drift 8s ease-in-out infinite alternate}}
 }
 @keyframes drift{from{transform:rotateY(-4deg) rotateX(2deg) scale(1.09) translateX(-1%)}to{transform:rotateY(4deg) rotateX(-2deg) scale(1.09) translateX(1%)}}
+
+:root{--ink:#101010;--pop:#c1ff36;--paper:#f7f3ed}
+body,header,footer,#gallery{background:var(--ink);color:var(--paper)}
+header{z-index:5;border-color:#ffffff24;padding:8px 5vw}
+header .logo img{filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:screen;height:56px}
+header, .cta, #feature, .product .row{font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+nav a:hover,footer a:hover{color:var(--pop);text-decoration:none}
+#bag{border-color:#ffffff70;padding:11px 21px}
+#bag:hover,.cta:hover{background:white;color:black}
+.hero{display:flex;position:relative;isolation:isolate;background:#101010;min-height:clamp(560px,calc(100svh - 118px),58vw);overflow:hidden}
+.scene{position:absolute;inset:0 0 0 39%;width:auto;mask-image:linear-gradient(90deg,transparent,#000 32%)}
+.hero .scene img{height:100%;min-height:0;object-position:50% 37%}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#0009,transparent 22%)}
+.intro{position:relative;z-index:1;padding:4vw 0 4vw 5vw;width:51%;pointer-events:none}
+.intro a{pointer-events:auto}
+.intro small{font:bold 12px monospace;letter-spacing:2px}
+.intro i{background:var(--pop);box-shadow:0 0 14px #c1ff3677}
+h1{margin:2vw 0 0;letter-spacing:0}
+h1 svg{display:block;width:100%;overflow:visible}
+h1 text{font:1000 158px 'Arial Black',Arial,sans-serif;fill:var(--paper);stroke:var(--paper);stroke-width:6;letter-spacing:-5px}
+h1 text+text{font-size:220px;fill:var(--pop);stroke:var(--pop);stroke-width:9}
+.intro p{margin:1.5vw 0 2vw;font-size:clamp(16px,1.45vw,26px);letter-spacing:-.025em}
+.intro b{margin-left:10px;padding-left:14px;border-left:1px solid #ffffff55}
+.cta{background:var(--pop);color:#111;border-radius:0;padding:16px 24px;gap:42px;font-size:14px;transition:background .2s}
+.cta span{font-size:22px}
+.switch{position:absolute;bottom:3vw;right:5vw;z-index:1;display:flex;align-items:center;background:#111d;border:1px solid #ffffff52;backdrop-filter:blur(10px)}
+.switch button{height:50px;min-width:50px;font-size:23px}
+.switch button:hover{color:var(--pop)}
+#feature{min-width:155px;font:700 13px monospace;border-inline:1px solid #ffffff45}
+.strip{display:flex;overflow:hidden;background:var(--pop);color:#111;white-space:nowrap;padding:14px 0;font-size:16px;line-height:18px;font-weight:900;letter-spacing:.05em}
+.strip span{flex:none;white-space:pre}
+.block{border-color:#ffffff30}
+.block small{color:var(--pop)}
+h2{font-weight:900;text-transform:uppercase}
+.product .row{font-size:clamp(15px,1.6vw,26px);letter-spacing:-.04em}
+.product .row span{font-weight:400;font-size:.85em}
+.product small{font-weight:bold}
+.product:hover .photo{outline:2px solid var(--pop)}
+#gallery{background:#191b17}
+details{border-color:#ffffff35}
+summary:hover,details[open] summary{color:var(--pop)}
+dialog{color:#111}
+dialog .cta:hover{color:white;background:#111}
+.sizes [aria-pressed=true]{background:#111;color:var(--pop)}
+@media(prefers-reduced-motion:no-preference){
+.intro{animation:arrive .65s ease-out}
+.scene.change img{animation:arrive .45s ease-out}
+@keyframes arrive{from{opacity:0;translate:0 20px}to{opacity:1;translate:0}}
+}
+@media(max-width:720px){
+header .logo img{height:40px}header{font-size:11px;gap:5px}#bag{padding:9px 16px}
+.hero{min-height:0;display:block}
+.hero .scene{position:relative;inset:auto;height:clamp(320px,49svh,520px);mask-image:linear-gradient(0deg,transparent,#000 28%)}
+.hero .scene img{object-position:50% 28%}
+.intro{margin-top:-77px;width:100%;padding:0 5vw 28px}
+.intro small{font-size:10px;letter-spacing:1px;text-shadow:0 1px 4px black}
+h1{width:min(78vw,360px);margin:14px 0 0}
+.intro p{margin:12px 0 18px;font-size:15px}
+.switch{top:12px;right:4vw;bottom:auto}
+.switch button{height:36px;min-width:36px;font-size:18px}
+#feature{min-width:120px;font-size:10px}
+.strip{font-size:13px;padding:9px 0}
+.product .row{align-items:start}
+}
 </style></head>
 <body>
 <header><a class="logo" href="#"><img src="auren.jpg" alt="AUREN Clothing"></a><nav><a href="#shop">Shop</a><a href="#gallery">Gallery</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav><button id="bag">Bag (0)</button></header>
 <main>
-<section class="hero"><div class="intro"><small><i></i> COLLECTION 01</small><h1>Heavy tees. <br>Easy fit.</h1><p>240 GSM oversized graphic tees<br>₹899 each</p><a class="cta" href="#shop">Shop the collection <span>↘</span></a></div><div class="scene"><img src="dragon.jpg" alt="Black oversized tee with pink dragon back print" fetchpriority="high"></div></section>
+<section class="hero" aria-label="Featured tees">
+<div class="scene"><img src="summit.jpg" alt="Summit oversized tee" fetchpriority="high"></div>
+<div class="intro"><small><i></i> DROP 01 &nbsp; / &nbsp; AUREN CLOTHING</small>
+<h1><svg viewBox="0 0 560 330" role="img" aria-label="Wear it loud."><text x="7" y="125" textLength="534" lengthAdjust="spacingAndGlyphs">WEAR IT</text><text x="4" y="310" textLength="538" lengthAdjust="spacingAndGlyphs">LOUD.</text></svg></h1>
+<p>240 GSM oversized graphic tees <b>₹899</b></p>
+<a class="cta" href="#shop">Shop the drop <span>↘</span></a></div>
+<div class="switch"><button aria-label="Previous tee" id="prev">←</button><button id="feature" aria-live="polite">01 / Summit ↗</button><button aria-label="Next tee" id="next">→</button></div>
+</section>
+<div class="strip" aria-hidden="true"><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span><span>✦ &nbsp; AUREN &nbsp; ✦ &nbsp; OVERSIZED FIT &nbsp; ✦ &nbsp; 240 GSM &nbsp; ✦ &nbsp; GRAPHIC TEES &nbsp; </span></div>
 <section class="block" id="shop"><small>01 / SHOP</small><h2>The collection</h2><div class="grid" id="products"></div></section>
 <section class="block" id="gallery"><small>02 / GALLERY</small><h2>Front views</h2><div class="grid" id="photos"></div></section>
 <section class="block" id="faq"><small>03 / FAQ</small><h2>Good to know</h2>
@@ -50,6 +122,35 @@ function resetScene(){
 }
 scene.addEventListener('pointerleave',resetScene);
 scene.addEventListener('pointercancel',resetScene);
+
+window.addEventListener('DOMContentLoaded',()=>{
+ const order=[2,0,1,5,4,3,6,7,8];
+ let current=0;
+ function slide(step){
+  current=(current+step+order.length)%order.length;
+  const tee=catalog[order[current]];
+  const heroImage=scene.querySelector('img');
+  heroImage.src=tee.image;
+  heroImage.alt=tee.name+' oversized tee';
+  scene.classList.remove('change');
+  void scene.offsetWidth;
+  scene.classList.add('change');
+  document.querySelector('#feature').textContent='0'+(current+1)+' / '+tee.name+' ↗';
+ }
+ document.querySelector('#prev').onclick=()=>slide(-1);
+ document.querySelector('#next').onclick=()=>slide(1);
+ document.querySelector('#feature').onclick=()=>product(order[current]);
+ scene.addEventListener('animationend',()=>scene.classList.remove('change'));
+ let start;
+ scene.addEventListener('touchstart',e=>start=e.touches[0],{passive:true});
+ scene.addEventListener('touchend',e=>{
+  if(!start)return;
+  const dx=e.changedTouches[0].clientX-start.clientX;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-start.clientY))slide(dx<0?1:-1);
+  start=null;
+ },{passive:true});
+});
 </script></body></html>
+
 
 
